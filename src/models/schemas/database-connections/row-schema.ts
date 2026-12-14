@@ -19,8 +19,8 @@ const connection_name = z
   );
 
 const connection_type = z
-  .enum(["mysql", "postgresql", "mongodb", "redis", "mariadb", "sqlite"])
-  .describe("The type of database system. Supported types: mysql, postgresql, mongodb, redis, mariadb, sqlite.");
+  .enum(["mysql", "postgresql", "mongodb", "redis", "mariadb", "sqlite", "mssql"])
+  .describe("The type of database system. Supported types: mysql, postgresql, mongodb, redis, mariadb, sqlite, mssql.");
 
 const host = z.string().min(1).max(255).describe("The database host address (e.g., 'localhost', '192.168.1.100').");
 
