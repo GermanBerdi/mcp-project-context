@@ -54,7 +54,7 @@ const update = async (updateReq: models.types.notes.UpdateReq): Promise<models.t
     UPDATE notes SET ${setClause}
     WHERE id = ?;
   `;
-  const values: (number | string | null | undefined)[] = keys.map((key) => fields[key as keyof typeof fields]);
+  const values: (number | string | null)[] = keys.map((key) => fields[key as keyof typeof fields] ?? null);
   values.push(id);
   const [result] = await pool.execute<ResultSetHeader>(query, values);
   if (result.affectedRows !== 1) throw new Error(`Update failed: ${JSON.stringify(result)}`);

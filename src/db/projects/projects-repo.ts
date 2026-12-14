@@ -4,11 +4,14 @@ import { pool } from "../connection.js";
 
 import * as models from "../../models/models.js";
 
+import * as utils from "../../utils/utils.js";
+
 const create = async (createReq: models.types.projects.CreateReq): Promise<models.types.projects.Row> => {
-  const keys = Object.keys(createReq);
+  const createReqParsed = utils.sql.parsers.cleanUndefinedKeys(createReq);
+  const keys = Object.keys(createReqParsed);
   const columns = keys.join(", ");
   const placeholders = keys.map(() => "?").join(", ");
-  const values = keys.map((key) => createReq[key as keyof typeof createReq]);
+  const values = keys.map((key) => createReqParsed[key as keyof typeof createReqParsed] ?? null);
   const query = `
     INSERT INTO projects (${columns})
     VALUES (${placeholders});
@@ -43,7 +46,7 @@ const update = async (updateReq: models.types.projects.UpdateReq): Promise<model
     UPDATE projects SET ${setClause}
     WHERE id = ?;
   `;
-  const values: (number | string | null | undefined)[] = keys.map((key) => fields[key as keyof typeof fields]);
+  const values: (number | string | null)[] = keys.map((key) => fields[key as keyof typeof fields] ?? null);
   values.push(id);
   const [result] = await pool.execute<ResultSetHeader>(query, values);
   if (result.affectedRows !== 1) throw new Error(`Update failed: ${JSON.stringify(result)}`);

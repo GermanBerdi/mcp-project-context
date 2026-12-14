@@ -52,8 +52,8 @@ const update = async (
     UPDATE database_connections SET ${setClause}
     WHERE id = ?;
   `;
-  const values: (number | string | Record<string, any> | null | undefined)[] = keys.map(
-    (key) => fields[key as keyof typeof fields],
+  const values: (number | string | Record<string, any> | null)[] = keys.map(
+    (key) => fields[key as keyof typeof fields] ?? null,
   );
   values.push(id);
   const [result] = await pool.execute<ResultSetHeader>(query, values);
