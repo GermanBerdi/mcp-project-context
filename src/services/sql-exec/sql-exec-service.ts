@@ -1,8 +1,8 @@
-import mysql from "mysql2/promise";
-
 import * as errors from "../../errors/errors.js";
 
 import { service as databaseConnectionsService } from "../database-connections/database-connections-service.js";
+import { executeMssql } from "./execute-mssql-service.js";
+import { executeMysql } from "./execute-mysql-service.js";
 
 import * as models from "../../models/models.js";
 
@@ -11,23 +11,14 @@ const execute = async (executeReq: models.types.sqlExec.ExecuteReq): Promise<mod
   try {
     const connection = await databaseConnectionsService.getById(connection_id);
 
-    const pool = mysql.createPool({
-      host: connection.host,
-      port: connection.port,
-      database: connection.database_name,
-      user: connection.username,
-      password: connection.password,
-      waitForConnections: true,
-      connectionLimit: 10,
-      queueLimit: 0,
-    });
-
-    try {
-      const safeParams = params ?? [];
-      const [queryResult, fieldPacket] = await pool.execute(query, safeParams);
-      return { queryResult, fieldPacket };
-    } finally {
-      await pool.end();
+    switch (connection.connection_type) {
+      case "mariadb":
+      case "mysql":
+        return await executeMysql(connection, query, params);
+      case "mssql":
+        return await executeMssql(connection, query, params);
+      default:
+        throw new errors.Service(`Connection type '${connection.connection_type}' is not supported by execute_sql`);
     }
   } catch (error) {
     const errorMessage = `Error in execute at sql-exec service: ${String(error)}`;

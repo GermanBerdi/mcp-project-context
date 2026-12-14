@@ -10,14 +10,14 @@ const query = z
   .string()
   .min(1)
   .describe(
-    "The SQL statement to execute. Can be a SELECT, INSERT, UPDATE, DELETE, or any valid SQL statement supported by the target database. Use parameterized queries with placeholders (?) for safe value injection.",
+    "The SQL statement to execute. Can be a SELECT, INSERT, UPDATE, DELETE, or any valid SQL statement supported by the target database. The SQL dialect and placeholder syntax depend on the connection_type of the connection: use ? for mysql and mariadb, and @p1, @p2, ... for mssql.",
   );
 
 const params = z
   .array(z.any())
   .optional()
   .describe(
-    "Optional array of values to safely inject into the SQL statement using placeholders (e.g., ? in prepared statements). Use this to prevent SQL injection attacks. Values are bound in order to the placeholders in the query.",
+    "Optional array of values to safely inject into the SQL statement. Use this to prevent SQL injection attacks. Values are bound in order: for mysql and mariadb each value fills the next ? placeholder; for mssql the first value is bound to @p1, the second to @p2, and so on.",
   );
 
 export const executeReqSchema = z
