@@ -16,6 +16,7 @@ export const executeMysql = async (
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    allowPublicKeyRetrieval: true,
   });
 
   try {

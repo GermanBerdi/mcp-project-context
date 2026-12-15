@@ -12,5 +12,6 @@ export const initPool = (): void => {
     waitForConnections: process.env.DB_WAIT_FOR_CONNECTIONS === "true",
     connectionLimit: Number(process.env.DB_CONNECTION_LIMIT),
     queueLimit: Number(process.env.DB_QUEUE_LIMIT),
+    allowPublicKeyRetrieval: true,
   });
 };
